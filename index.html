@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lead Machine v6 — HGV MarketMinds</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap');
+  :root {
+    --bg:#0a0a0f;--surface:#111118;--card:#16161f;--border:#2a2a38;
+    --accent:#6c63ff;--accent2:#ff6b6b;--green:#3ddc84;--orange:#ffb347;
+    --text:#e8e8f0;--muted:#6b6b80;
+    --mono:'DM Mono',monospace;--sans:'Syne',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{background:var(--bg);color:var(--text);font-family:var(--sans);min-height:100vh;}
+  header{border-bottom:1px solid var(--border);padding:20px 32px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:100;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-icon{width:34px;height:34px;background:var(--accent);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;}
+  .logo-text{font-size:17px;font-weight:700;letter-spacing:-0.5px;}
+  .logo-sub{font-size:10px;color:var(--muted);font-family:var(--mono);margin-top:2px;}
+  .header-stats{display:flex;gap:28px;font-family:var(--mono);font-size:12px;}
+  .stat{text-align:center;}
+  .stat-val{font-size:20px;font-weight:500;color:var(--accent);line-height:1;}
+  .stat-val.green{color:var(--green);}
+  .stat-label{color:var(--muted);font-size:10px;margin-top:2px;text-transform:uppercase;letter-spacing:0.5px;}
+  /* TABS */
+  .tabs{display:flex;gap:0;border-bottom:1px solid var(--border);padding:0 32px;background:var(--bg);}
+  .tab{padding:12px 20px;font-size:12px;font-weight:700;cursor:pointer;border-bottom:2px solid transparent;color:var(--muted);transition:all .2s;text-transform:uppercase;letter-spacing:.5px;}
+  .tab:hover{color:var(--text);}
+  .tab.active{color:var(--accent);border-bottom-color:var(--accent);}
+  .tab-pane{display:none;}
+  .tab-pane.active{display:block;}
+  /* TOOLBAR */
+  .toolbar{padding:12px 32px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-wrap:wrap;}
+  .search-box{flex:1;min-width:180px;position:relative;}
+  .search-box input{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:8px 10px 8px 32px;color:var(--text);font-family:var(--mono);font-size:13px;outline:none;transition:border-color .2s;}
+  .search-box input:focus{border-color:var(--accent);}
+  .search-box input::placeholder{color:var(--muted);}
+  .search-icon{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;}
+  .btn{padding:8px 14px;border-radius:8px;font-family:var(--sans);font-size:12px;font-weight:600;cursor:pointer;border:none;transition:all .15s;white-space:nowrap;}
+  .btn-ghost{background:var(--surface);color:var(--muted);border:1px solid var(--border);}
+  .btn-ghost:hover{color:var(--text);border-color:var(--muted);}
+  .btn-accent{background:var(--accent);color:#fff;}
+  .btn-accent:hover{background:#7c74ff;transform:translateY(-1px);}
+  .btn-green{background:var(--green);color:#0a0a0f;}
+  .btn-green:hover{background:#5aefaa;transform:translateY(-1px);}
+  .btn-danger{background:transparent;color:var(--accent2);border:1px solid var(--accent2);}
+  .btn-danger:hover{background:var(--accent2);color:#fff;}
+  .btn-orange{background:var(--orange);color:#0a0a0f;}
+  .btn-orange:hover{background:#ffc46a;transform:translateY(-1px);}
+  .btn-db{background:linear-gradient(135deg,#3ddc84,#00c9a7);color:#0a0a0f;font-weight:700;box-shadow:0 0 18px rgba(61,220,132,0.35);}
+  .btn-db:hover{background:linear-gradient(135deg,#5aefaa,#1be0bc);transform:translateY(-1px);box-shadow:0 0 28px rgba(61,220,132,0.5);}
+  .btn-db:disabled{opacity:.45;transform:none;cursor:not-allowed;box-shadow:none;}
+  /* MAIN LAYOUT */
+  .main{padding:24px 32px;display:grid;grid-template-columns:1fr 320px;gap:20px;align-items:start;}
+  .provinces-panel{display:flex;flex-direction:column;gap:8px;}
+  .province-card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;transition:border-color .2s;}
+  .province-card.has-active{border-color:rgba(108,99,255,0.4);}
+  .province-header{padding:12px 16px;display:flex;align-items:center;gap:10px;cursor:pointer;user-select:none;}
+  .province-header:hover{background:rgba(255,255,255,0.03);}
+  .prov-checkbox{width:17px;height:17px;border:2px solid var(--border);border-radius:4px;cursor:pointer;appearance:none;flex-shrink:0;position:relative;transition:all .15s;}
+  .prov-checkbox:checked{background:var(--accent);border-color:var(--accent);}
+  .prov-checkbox:checked::after{content:"✓";position:absolute;top:-1px;left:2px;font-size:10px;color:#fff;font-weight:700;}
+  .prov-checkbox.partial{background:rgba(108,99,255,0.25);border-color:var(--accent);}
+  .prov-checkbox.partial::after{content:"—";position:absolute;top:-2px;left:2px;font-size:11px;color:var(--accent);font-weight:700;}
+  .prov-name{flex:1;font-size:13px;font-weight:600;}
+  .prov-count{font-family:var(--mono);font-size:11px;color:var(--muted);}
+  .prov-count.active{color:var(--accent);}
+  .prov-toggle{color:var(--muted);font-size:10px;transition:transform .2s;}
+  .province-card.open .prov-toggle{transform:rotate(180deg);}
+  .municipalities{display:none;padding:2px 16px 12px;flex-wrap:wrap;gap:5px;}
+  .province-card.open .municipalities{display:flex;}
+  .muni-chip{padding:4px 10px;border-radius:16px;font-size:11px;font-family:var(--mono);cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--muted);transition:all .15s;user-select:none;}
+  .muni-chip:hover{border-color:var(--accent);color:var(--text);}
+  .muni-chip.active{background:rgba(108,99,255,0.15);border-color:var(--accent);color:var(--accent);}
+  /* RIGHT PANEL */
+  .right-panel{display:flex;flex-direction:column;gap:14px;}
+  .panel-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:18px;}
+  .panel-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px;}
+  .cost-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border);font-size:12px;}
+  .cost-row:last-child{border-bottom:none;}
+  .cost-label{color:var(--muted);}
+  .cost-val{font-family:var(--mono);color:var(--text);}
+  .cost-val.accent{color:var(--accent);font-weight:500;}
+  .cost-val.green{color:var(--green);}
+  .cost-val.warn{color:#ffb347;}
+  .selected-list{max-height:180px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;}
+  .selected-list::-webkit-scrollbar{width:3px;}
+  .selected-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .selected-item{display:flex;justify-content:space-between;align-items:center;padding:5px 9px;background:var(--surface);border-radius:6px;font-size:11px;font-family:var(--mono);}
+  .selected-item-name{color:var(--text);}
+  .selected-item-prov{color:var(--muted);font-size:10px;}
+  .remove-btn{color:var(--muted);cursor:pointer;font-size:13px;line-height:1;}
+  .remove-btn:hover{color:var(--accent2);}
+  /* AUTO CONFIG TAB */
+  .auto-main{padding:24px 32px;}
+  .auto-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+  .auto-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:20px;}
+  .auto-card-title{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:16px;display:flex;align-items:center;gap:8px;}
+  .config-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-bottom:8px;align-items:end;}
+  .field{display:flex;flex-direction:column;gap:4px;}
+  .field label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);}
+  .field input,.field select{background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:8px 10px;color:var(--text);font-family:var(--mono);font-size:12px;outline:none;transition:border-color .2s;width:100%;}
+  .field input:focus,.field select:focus{border-color:var(--accent);}
+  .field input::placeholder{color:var(--muted);}
+  .config-list{display:flex;flex-direction:column;gap:6px;max-height:280px;overflow-y:auto;margin-top:12px;}
+  .config-list::-webkit-scrollbar{width:3px;}
+  .config-list::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .config-item{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:8px;font-size:11px;font-family:var(--mono);}
+  .config-item-text{flex:1;color:var(--text);}
+  .config-item-badge{padding:2px 7px;border-radius:10px;font-size:9px;font-weight:700;text-transform:uppercase;}
+  .badge-active{background:rgba(61,220,132,.15);color:var(--green);border:1px solid rgba(61,220,132,.3);}
+  .badge-inactive{background:rgba(107,107,128,.15);color:var(--muted);border:1px solid var(--border);}
+  .toggle-btn{width:28px;height:16px;border-radius:8px;border:none;cursor:pointer;position:relative;transition:background .2s;flex-shrink:0;}
+  .toggle-btn.on{background:var(--green);}
+  .toggle-btn.off{background:var(--border);}
+  .toggle-btn::after{content:'';position:absolute;top:2px;left:2px;width:12px;height:12px;background:#fff;border-radius:50%;transition:left .2s;}
+  .toggle-btn.on::after{left:14px;}
+  .delete-btn{color:var(--muted);cursor:pointer;font-size:12px;padding:2px 5px;border-radius:4px;transition:all .15s;border:none;background:none;}
+  .delete-btn:hover{color:var(--accent2);background:rgba(255,107,107,.1);}
+  /* STATUS / MODAL SHARED */
+  .db-status{margin-top:14px;padding:10px 14px;border-radius:8px;font-size:11px;font-family:var(--mono);display:none;line-height:1.6;white-space:pre-wrap;}
+  .db-status.ok{display:block;background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.3);color:var(--green);}
+  .db-status.err{display:block;background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);color:var(--accent2);}
+  .db-status.loading{display:block;background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.3);color:var(--accent);}
+  .progress-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-top:8px;display:none;}
+  .progress-bar.show{display:block;}
+  .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--green));width:0%;transition:width .4s;}
+  /* MODAL */
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:900;backdrop-filter:blur(4px);align-items:center;justify-content:center;}
+  .modal-overlay.open{display:flex;}
+  .modal{background:var(--card);border:1px solid var(--border);border-radius:16px;width:100%;max-width:560px;padding:32px;box-shadow:0 24px 60px rgba(0,0,0,.6);position:relative;max-height:90vh;overflow-y:auto;}
+  .modal-close{position:absolute;top:16px;right:18px;background:none;border:none;color:var(--muted);font-size:20px;cursor:pointer;line-height:1;padding:4px;}
+  .modal-close:hover{color:var(--text);}
+  .modal-title{font-size:16px;font-weight:700;margin-bottom:4px;display:flex;align-items:center;gap:8px;}
+  .modal-sub{font-size:11px;color:var(--muted);font-family:var(--mono);margin-bottom:24px;}
+  .modal-actions{display:flex;gap:10px;margin-top:20px;}
+  .modal-actions .btn{flex:1;padding:11px;font-size:13px;}
+  .saved-dot{width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block;margin-left:6px;vertical-align:middle;opacity:0;transition:opacity .3s;}
+  .saved-dot.show{opacity:1;}
+  /* SQL */
+  .sql-output{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;font-family:var(--mono);font-size:10px;color:var(--green);max-height:160px;overflow-y:auto;white-space:pre-wrap;word-break:break-all;line-height:1.6;}
+  .sql-output::-webkit-scrollbar{width:3px;}
+  .sql-output::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+  .copy-row{display:flex;gap:8px;margin-top:8px;}
+  .copy-row .btn{flex:1;font-size:11px;padding:7px;}
+  /* TOAST */
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--green);color:#0a0a0f;padding:10px 18px;border-radius:10px;font-weight:700;font-size:12px;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;}
+  .toast.show{transform:translateY(0);opacity:1;}
+  .empty{text-align:center;color:var(--muted);font-size:12px;padding:16px 0;font-family:var(--mono);}
+  /* INFO BOX */
+  .info-box{padding:10px 14px;border-radius:8px;font-size:11px;font-family:var(--mono);background:rgba(108,99,255,.08);border:1px solid rgba(108,99,255,.2);color:var(--muted);line-height:1.6;margin-bottom:14px;}
+  .info-box strong{color:var(--accent);}
+  @media(max-width:860px){header,.toolbar,.main,.auto-main{padding:14px 16px;}.main,.auto-grid{grid-template-columns:1fr;}.header-stats{gap:14px;}.tabs{padding:0 16px;}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">Lead Machine</div>
+      <div class="logo-sub">HGV MarketMinds v6 — España completa</div>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="stat"><div class="stat-val" id="stat-munis">0</div><div class="stat-label">Municipios</div></div>
+    <div class="stat"><div class="stat-val" id="stat-provs">0</div><div class="stat-label">Provincias</div></div>
+    <div class="stat"><div class="stat-val green" id="stat-searches">0</div><div class="stat-label">Llamadas API</div></div>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('manual')">🔍 Búsqueda Manual</div>
+  <div class="tab" onclick="switchTab('auto')">⚙️ Búsquedas Automáticas</div>
+</div>
+
+<!-- TAB MANUAL -->
+<div class="tab-pane active" id="tab-manual">
+  <div class="toolbar">
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Buscar municipio o provincia...">
+    </div>
+    <button class="btn btn-ghost" onclick="selectAll()">Todo</button>
+    <button class="btn btn-danger" onclick="clearAll()">Limpiar</button>
+    <button class="btn btn-db" onclick="openN8nModal()" id="btn-db">⚡ Lanzar en n8n</button>
+  </div>
+  <div class="main">
+    <div class="provinces-panel" id="provinces-panel"></div>
+    <div class="right-panel">
+      <div class="panel-box">
+        <div class="panel-title">💰 Coste estimado / mes</div>
+        <div class="cost-row"><span class="cost-label">Municipios activos</span><span class="cost-val accent" id="c-munis">0</span></div>
+        <div class="cost-row"><span class="cost-label">Sectores</span><span class="cost-val">37</span></div>
+        <div class="cost-row"><span class="cost-label">Búsquedas totales</span><span class="cost-val" id="c-searches">0</span></div>
+        <div class="cost-row"><span class="cost-label">Plan recomendado</span><span class="cost-val warn" id="c-plan">—</span></div>
+        <div class="cost-row"><span class="cost-label"><strong>Coste mensual</strong></span><span class="cost-val green" id="c-total">0 $</span></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title">📍 Seleccionados (<span id="sel-count">0</span>)</div>
+        <div class="selected-list" id="selected-list"><div class="empty">Ningún municipio seleccionado</div></div>
+      </div>
+      <div class="panel-box">
+        <div class="panel-title">🗄️ SQL para PostgreSQL</div>
+        <div class="sql-output" id="sql-output">-- Selecciona municipios y pulsa "Generar SQL"</div>
+        <div class="copy-row">
+          <button class="btn btn-ghost" onclick="copySQL()">Copiar</button>
+          <button class="btn btn-accent" onclick="generateSQL()">Generar SQL</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TAB AUTO -->
+<div class="tab-pane" id="tab-auto">
+  <div class="auto-main">
+    <div class="info-box">
+      <strong>Búsquedas automáticas</strong> — El schedule de n8n ejecuta estas combinaciones cada 24h.<br>
+      Activa/desactiva cada combinación con el toggle. Solo las <strong>activas</strong> se procesarán automáticamente.
+    </div>
+
+    <!-- URL WEBHOOK CONFIG -->
+    <div class="auto-card" style="margin-bottom:20px;">
+      <div class="auto-card-title">🔗 Configuración del servidor n8n</div>
+      <div style="display:grid;grid-template-columns:1fr auto;gap:10px;align-items:end;">
+        <div class="field">
+          <label>URL Base n8n (sin /webhook/...)</label>
+          <input id="auto-n8n-base" type="text" placeholder="http://178.104.122.81:5678" oninput="saveAutoConfig()">
+        </div>
+        <button class="btn btn-ghost" onclick="testAutoConnection()" style="border-color:var(--accent);color:var(--accent);">🔍 Test</button>
+      </div>
+      <div class="db-status" id="auto-conn-status"></div>
+    </div>
+
+    <div class="auto-grid">
+      <!-- AÑADIR CONFIGURACIÓN -->
+      <div class="auto-card">
+        <div class="auto-card-title">➕ Añadir combinación</div>
+        <div class="config-row">
+          <div class="field">
+            <label>Municipio</label>
+            <input id="new-municipio" type="text" placeholder="Barcelona">
+          </div>
+          <div class="field">
+            <label>Sector</label>
+            <select id="new-sector">
+              <option value="">— Selecciona —</option>
+            </select>
+          </div>
+          <button class="btn btn-accent" onclick="addAutoConfig()" style="margin-bottom:0;height:36px;align-self:end;">+ Añadir</button>
+        </div>
+
+        <div style="margin-top:16px;">
+          <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);margin-bottom:8px;">O añadir municipios seleccionados en pestaña Manual</div>
+          <div id="auto-from-manual-info" style="font-size:11px;font-family:var(--mono);color:var(--muted);padding:8px;background:var(--surface);border-radius:6px;">
+            Ningún municipio seleccionado en pestaña Manual
+          </div>
+          <div style="margin-top:8px;">
+            <div class="field">
+              <label>Sector para todos los seleccionados</label>
+              <select id="bulk-sector">
+                <option value="">— Selecciona sector —</option>
+              </select>
+            </div>
+            <button class="btn btn-orange" onclick="addBulkFromManual()" style="width:100%;margin-top:8px;">📋 Añadir todos los municipios seleccionados</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- LISTA DE CONFIGURACIONES -->
+      <div class="auto-card">
+        <div class="auto-card-title" style="justify-content:space-between;">
+          <span>📋 Combinaciones guardadas</span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-ghost" style="font-size:10px;padding:3px 8px;" onclick="toggleAllAuto(true)">Activar todo</button>
+            <button class="btn btn-danger" style="font-size:10px;padding:3px 8px;" onclick="toggleAllAuto(false)">Desactivar</button>
+          </div>
+        </div>
+        <div id="auto-config-list" class="config-list">
+          <div class="empty">Sin combinaciones guardadas</div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button class="btn btn-db" onclick="saveToN8n()" id="btn-save-n8n" style="flex:1;">💾 Guardar en n8n DB</button>
+          <button class="btn btn-danger" onclick="clearAllAuto()" style="font-size:11px;padding:8px;">🗑️ Limpiar todo</button>
+        </div>
+        <div class="db-status" id="auto-save-status"></div>
+        <div class="progress-bar" id="auto-progress-bar"><div class="progress-fill" id="auto-progress-fill"></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATOS
+// ═══════════════════════════════════════════════════════
+const DATA = {"Álava":["Vitoria-Gasteiz","Llodio","Amurrio","Salvatierra","Laudio","Agurain","Alegría-Dulantzi","Arrazua-Ubarrundia","Asparrena","Ayala","Baños de Ebro","Barrundia","Berantevilla","Bernedo","Campezo","Cigoitia","Corres","Elburgo","Elciego","Elvillar","Erriberagoitia","Harana","Iruña Oka","Iruraiz-Gauna","Kripan","Kuartango","Labastida","Lagrán","Laguardia","Lantarón","Lapuebla de Labarca","Legutio","Maeztu","Moreda de Álava","Navaridas","Okondo","Oyón-Oion","Peñacerrada-Urizaharra","Ribera Alta","Ribera Baja","Samaniego","Urkabustaiz","Valdegobía","Valdegovía","Villabuena de Álava","Yécora","Zambrana"],"Albacete":["Albacete","Hellín","Almansa","La Roda","Villarrobledo","Caudete","Tobarra","Chinchilla de Monte-Aragón","Casas-Ibáñez","Tarazona de la Mancha","Pétrola","Fuentealbilla","Mahora","Motilleja","Pozo-Cañada","Balazote","Barrax","El Bonillo","Elche de la Sierra","Masegoso","Minaya","Munera","Nerpio","Pozohondo","Riopar","San Pedro","Socovos","Villapalacios","Vianos","Viveros"],"Alicante":["Alicante","Elche","Torrevieja","Benidorm","Orihuela","Alcoy","Elda","Villena","Denia","Petrer","San Vicente del Raspeig","Ibi","Crevillent","Santa Pola","Calp","Altea","Novelda","Guardamar del Segura","Pego","Aspe","Monóvar","Mutxamel","Sant Joan d'Alacant","Xàbia","Cocentaina","Callosa d'en Sarrià","Ondara","El Campello","La Nucia","Pilar de la Horadada","Rojales","Los Montesinos","Teulada","Benissa","Alfàs del Pi","Finestrat","Pedreguer","Gata de Gorgos","Biar","Sax","Agost","Dolores","Algorfa","Benitachell","Polop","Cox","Formentera del Segura","Jacarilla","Redován"],"Almería":["Almería","El Ejido","Roquetas de Mar","Vícar","Níjar","Adra","Huércal-Overa","Berja","Pulpí","Vera","Cuevas del Almanzora","Garrucha","Mojácar","Carboneras","Fiñana","Purchena","Olula del Río","Macael","Cantoria","Albox","Zurgena","Arboleas","Antas","Turre","Los Gallardos","Lubrin","Bédar","Serón","Tíjola","Albanchez"],"Asturias":["Gijón","Oviedo","Avilés","Siero","Langreo","Mieres","Castrillón","Llanes","Cangas del Narcea","Valdés","Tineo","Navia","Gozón","Carreño","Corvera de Asturias","Lena","Ribera de Arriba","Las Regueras","Aller","Bimenes","Caso","Degaña","Grado","Ibias","Illano","Illas","Laviana","Llanera","Morcín","Muros de Nalón","Noreña","Onís","Parres","Peñamellera Alta","Peñamellera Baja","Pesoz","Piloña","Ponga","Proaza","Quirós","Ribadedeva","Ribadesella","Salas","San Martín del Rey Aurelio","Santa Eulalia de Oscos","Santirso de Abres","Santo Adriano","Sariego","Sobrescobio","Tapia de Casariego","Taramundi","Teverga","Vegadeo","Villanueva de Oscos","Villaviciosa","Villayón","Yernes y Tameza"],"Ávila":["Ávila","Arévalo","Sotillo de la Adrada","El Barco de Ávila","Candeleda","Las Navas del Marqués","Piedrahíta","El Tiemblo","Cebreros","Navaluenga","Muñico","Adanero","Madrigal de las Altas Torres","Navalmorales","Mingorría","Burgohondo","Navalperal de Pinares","Hoyos del Espino","La Adrada","Casavieja"],"Badajoz":["Badajoz","Mérida","Don Benito","Villanueva de la Serena","Almendralejo","Zafra","Montijo","Jerez de los Caballeros","Azuaga","Olivenza","Castuera","Puebla de la Calzada","Guareña","Quintana de la Serena","Villafranca de los Barros","Los Santos de Maimona","Pueblonuevo del Guadiana","Fuente del Maestre","Llerena","Herrera del Duque","Navalvillar de Pela","Cabeza del Buey","Orellana la Vieja","Campanario","Montánchez","Burguillos del Cerro","Villanueva del Fresno","Esparragosa de la Serena","Tierra de Barros","Valencia de las Torres"],"Barcelona":["Abrera","Arenys de Mar","Arenys de Munt","Argentona","Artés","Avià","Avinyó","Badia del Vallès","Bagà","Balenyà","Balsareny","Barberà del Vallès","Barcelona","Begues","Berga","Bigues i Riells","Calaf","Caldes de Montbui","Caldes d'Estrac","Calella","Canet de Mar","Cardedeu","Cardona","Castellar del Vallès","Castellbell i el Vilar","Castelldefels","Centelles","Cerdanyola del Vallès","Cervelló","Collbató","Corbera de Llobregat","Cornellà de Llobregat","Cubelles","El Papiol","El Prat de Llobregat","Esparreguera","Esplugues de Llobregat","Gavà","Gelida","Gironella","Granollers","Igualada","L'Hospitalet de Llobregat","La Garriga","La Llagosta","La Roca del Vallès","Llinars del Vallès","Malgrat de Mar","Manlleu","Manresa","Masnou","Matadepera","Mataró","Moià","Molins de Rei","Mollet del Vallès","Montcada i Reixac","Montmeló","Montornès del Vallès","Navarcles","Navàs","Olesa de Montserrat","Parets del Vallès","Piera","Pineda de Mar","Polinyà","Premià de Dalt","Premià de Mar","Puig-reig","Ripollet","Roda de Ter","Rubí","Sabadell","Sallent","Sant Adrià de Besòs","Sant Andreu de la Barca","Sant Andreu de Llavaneres","Sant Boi de Llobregat","Sant Celoni","Sant Cugat del Vallès","Sant Esteve Sesrovires","Sant Feliu de Llobregat","Sant Fruitós de Bages","Sant Joan de Vilatorrada","Sant Joan Despí","Sant Just Desvern","Sant Pol de Mar","Sant Quirze del Vallès","Sant Sadurní d'Anoia","Sant Vicenç de Castellet","Sant Vicenç dels Horts","Santa Coloma de Gramenet","Santa Perpètua de Mogoda","Santa Susanna","Sentmenat","Sitges","Súria","Taradell","Terrassa","Tona","Torelló","Tordera","Torrelles de Llobregat","Vic","Viladecans","Vilafranca del Penedès","Vilanova del Camí","Vilanova i la Geltrú"],"Burgos":["Burgos","Miranda de Ebro","Aranda de Duero","Briviesca","Salas de los Infantes","Villarcayo","Lerma","Roa","Belorado","Medina de Pomar","Espinosa de los Monteros","Santo Domingo de Silos","Covarrubias","Sedano","Quintanar de la Sierra","Peñaranda de Duero","Castrojeriz","Pampliega","Trespaderne","Valle de Mena"],"Cáceres":["Cáceres","Plasencia","Navalmoral de la Mata","Moraleja","Trujillo","Miajadas","Jaraíz de la Vera","Jarandilla de la Vera","Coria","Montánchez","Alcántara","Garrovillas de Alconétar","Valencia de Alcántara","Guadalupe","Logrosán","Brozas","Casar de Cáceres","Malpartida de Cáceres","Torrejoncillo","Zarza la Mayor"],"Cádiz":["Algeciras","Jerez de la Frontera","San Fernando","Cádiz","El Puerto de Santa María","La Línea de la Concepción","Chiclana de la Frontera","Sanlúcar de Barrameda","Rota","Barbate","Conil de la Frontera","Tarifa","Arcos de la Frontera","Ubrique","Villamartín","Puerto Real","Los Barrios","San Roque","Medina Sidonia","Olvera","Grazalema","Zahara de la Sierra","Vejer de la Frontera","Jimena de la Frontera","Algodonales"],"Cantabria":["Santander","Torrelavega","Camargo","Castro-Urdiales","El Astillero","Piélagos","Santa Cruz de Bezana","Polanco","Los Corrales de Buelna","Reinosa","Laredo","Santoña","Noja","Suances","San Vicente de la Barquera","Comillas","Cabezón de la Sal","Potes","Liérganes","Medio Cudeyo","Penagos","Corvera de Toranzo","Reocín","Ribamontán al Mar","Rionansa","Miengo","Cabuérniga","Luena","Valdáliga","Mazcuerras"],"Castellón":["Castellón de la Plana","Vila-real","Burriana","Vinaròs","Onda","Nules","Benicàssim","Peñíscola","Almassora","La Vall d'Uixó","Betxí","Morella","Segorbe","Alcora","Benicarló","Les Coves de Vinromà","Torreblanca","Cabanes","Oropesa del Mar","Montanejos"],"Ciudad Real":["Ciudad Real","Puertollano","Tomelloso","Alcázar de San Juan","Valdepeñas","Manzanares","Daimiel","Miguelturra","Bolaños de Calatrava","Campo de Criptana","Socuéllamos","Herencia","Malagón","Almodóvar del Campo","Calzada de Calatrava","Villanueva de los Infantes","Almagro","Argamasilla de Alba","Pedro Muñoz"],"Córdoba":["Córdoba","Lucena","Puente Genil","Montilla","Pozoblanco","Priego de Córdoba","Cabra","La Carlota","Peñarroya-Pueblonuevo","Baena","Castro del Río","Fernán-Núñez","Montoro","Palma del Río","Rute","Aguilar de la Frontera","Bujalance","Espejo","La Rambla"],"Cuenca":["Cuenca","Tarancón","Motilla del Palancar","San Clemente","Quintanar del Rey","Mota del Cuervo","Huete","Iniesta","Villanueva de la Jara","Belmonte"],"Girona":["Girona","Lloret de Mar","Figueres","Roses","Salt","Blanes","Olot","Platja d'Aro","Palamós","Sant Feliu de Guíxols","Palafrugell","Banyoles","Ripoll","Puigcerdà","La Bisbal d'Empordà","Torroella de Montgrí","Cadaqués","Begur","Castelló d'Empúries","l'Escala","Empuriabrava","Calella de Palafrugell","Tossa de Mar","Santa Coloma de Farners","Arbúcies","Hostalric","Camprodon","Ribes de Freser","Vidreres","Cassà de la Selva","Maçanet de la Selva","Sils","Anglès","Breda","Sarrià de Ter","Calonge","Pals","Verges"],"Granada":["Granada","Motril","Almuñécar","Armilla","Maracena","Loja","Baza","Guadix","Salobreña","La Zubia","Alhama de Granada","Santa Fe","Montefrío","Albolote","Atarfe","Cúllar Vega","Las Gabias","Peligros","Pulianas","Ogíjares","Padul","Pinos Puente","Órgiva","Lanjarón","Huéscar","Puebla de Don Fadrique","Castril","Galera","Cúllar","Benamaurel"],"Guadalajara":["Guadalajara","Azuqueca de Henares","Alovera","Cabanillas del Campo","El Casar","Marchamalo","Brihuega","Cifuentes","Pastrana","Sigüenza","Molina de Aragón","Sacedón","Jadraque","Mondéjar","Torija","Trillo"],"Guipúzcoa":["Donostia-San Sebastián","Irún","Eibar","Arrasate-Mondragón","Zarautz","Tolosa","Hernani","Rentería","Pasaia","Andoain","Lasarte-Oria","Azpeitia","Bergara","Beasain","Oñati","Zumarraga","Zumaia","Legazpi","Usurbil","Ordizia","Mutriku","Hondarribia","Eskoriatza","Orio","Azkoitia","Elgoibar","Urretxu","Deba","Getaria","Zestoa"],"Huelva":["Huelva","Almonte","Lepe","Moguer","Isla Cristina","Ayamonte","Cartaya","Nerva","Valverde del Camino","Bollullos Par del Condado","Palos de la Frontera","Punta Umbría","Mazagón","Minas de Riotinto","Aracena","Cortegana","Aroche","Zalamea la Real","Beas","La Palma del Condado"],"Huesca":["Huesca","Monzón","Barbastro","Sabiñánigo","Jaca","Fraga","Binéfar","Graus","Benabarre","Boltaña","Aínsa","Broto","Torla","Plan","Hecho","Ansó","Canfranc","Sallent de Gállego","Biescas","Panticosa","Benasque","Castejón de Sos","Sariñena","Tamarite de Litera","Almudévar"],"Islas Baleares":["Palma","Calvià","Ibiza","Manacor","Llucmajor","Maó","Marratxí","Felanitx","Inca","Pollença","Alcúdia","Sóller","Andratx","Sant Antoni de Portmany","Santa Eulària des Riu","Sant Josep de sa Talaia","Sant Joan de Labritja","Ciutadella de Menorca","Es Mercadal","Es Castell","Ferreries","Sant Lluís","Alaior"],"Las Palmas":["Las Palmas de Gran Canaria","Telde","Santa Lucía de Tirajana","Arrecife","Puerto del Rosario","San Bartolomé de Tirajana","Arucas","Ingenio","Agüimes","San Bartolomé","Yaiza","Tinajo","Tías","Haría","Antigua","La Oliva","Pájara","Tuineje","Mogán","Moya","Santa Brígida","Valleseco","Tejeda","Artenara","Gáldar","Guía de Gran Canaria","Agaete","Firgas","Valsequillo de Gran Canaria","Teror"],"Santa Cruz de Tenerife":["Santa Cruz de Tenerife","San Cristóbal de La Laguna","Arona","Granadilla de Abona","Adeje","Santa Úrsula","Los Realejos","Puerto de la Cruz","La Orotava","Candelaria","Güímar","Tacoronte","El Rosario","Santa Cruz de la Palma","Los Llanos de Aridane","Breña Alta","El Paso","Buenavista del Norte","El Tanque","Garachico","Guía de Isora","Icod de los Vinos","La Guancha","La Matanza de Acentejo","La Victoria de Acentejo","Santiago del Teide","Tegueste","Valle Gran Rey","Vallehermoso","San Sebastián de la Gomera"],"Jaén":["Jaén","Linares","Andújar","Úbeda","Baeza","Martos","Alcalá la Real","La Carolina","Villacarrillo","Bailén","Mancha Real","Cazorla","Quesada","Segura de la Sierra","Peal de Becerro","Torredonjimeno","Mengíbar","Villanueva del Arzobispo","Jimena","Alcaudete","Arjona","Lopera","Jódar"],"La Rioja":["Logroño","Calahorra","Arnedo","Haro","Nájera","Alfaro","Santo Domingo de la Calzada","Cenicero","Lardero","Villamediana de Iregua","Albelda de Iregua","Entrena","Fuenmayor","Navarrete","Briones","Rincón de Soto","Cervera del Río Alhama","Aldeanueva de Ebro","Autol","Quel"],"León":["León","Ponferrada","San Andrés del Rabanedo","Villaquilambre","Bembibre","Astorga","La Bañeza","Sahagún","Valencia de Don Juan","Cistierna","Boñar","Fabero","Cacabelos","Villablino","Toreno","Mansilla de las Mulas","Sariegos","Onzonilla","Valverde de la Virgen","Santa María del Páramo"],"Lleida":["Lleida","Mollerussa","Tàrrega","Balaguer","La Seu d'Urgell","Sort","Tremp","Cervera","Solsona","Vielha e Mijaran","Les Borges Blanques","Alfarràs","Alguaire","Artesa de Segre","Bellpuig","Bellver de Cerdanya","El Pont de Suert","La Pobla de Segur","Pons","Ponts","Rosselló"],"Lugo":["Lugo","Monforte de Lemos","Viveiro","Sarria","Vilalba","Ribadeo","Burela","Foz","Chantada","A Fonsagrada","Castro de Rei","Palas de Rei","Portomarín","Quiroga","Triacastela","Samos","Pedrafita do Cebreiro","O Corgo","Guitiriz","Begonte","Barreiros","A Pastoriza"],"Madrid":["Madrid","Móstoles","Alcalá de Henares","Fuenlabrada","Leganés","Getafe","Alcorcón","Torrejón de Ardoz","Parla","Alcobendas","Rivas-Vaciamadrid","Las Rozas","Coslada","Majadahonda","Pozuelo de Alarcón","San Sebastián de los Reyes","Valdemoro","Arganda del Rey","Collado Villalba","Aranjuez","Tres Cantos","Torrelodones","Pinto","Navalcarnero","San Fernando de Henares","Meco","Boadilla del Monte","Arroyomolinos","Colmenar Viejo","Galapagar","El Escorial","Villanueva de la Cañada","Algete","Mejorada del Campo","Velilla de San Antonio","Brunete","Ciempozuelos","Paracuellos de Jarama","Humanes de Madrid"],"Málaga":["Málaga","Marbella","Vélez-Málaga","Fuengirola","Torremolinos","Benalmádena","Mijas","Estepona","Antequera","Ronda","Nerja","Alhaurín de la Torre","Alhaurín el Grande","Coin","Manilva","Casares","Ojén","Istán","Benahavís","Torrox","Algarrobo","Frigiliana","Competa","Sayalonga","Rincón de la Victoria","Cártama","Pizarra","Álora","Ardales","Carratraca","Casarabonela","El Burgo","Yunquera","Tolox","Guaro","Monda","Coín","Alozaina","Cortes de la Frontera"],"Murcia":["Murcia","Cartagena","Lorca","Molina de Segura","Alcantarilla","Yecla","Águilas","Jumilla","Torre-Pacheco","San Javier","Mazarrón","Totana","Cieza","Caravaca de la Cruz","Alhama de Murcia","Archena","Mula","Bullas","Calasparra","Cehegín","Abarán","Blanca","Fuente Álamo","La Unión","San Pedro del Pinatar","Pliego","Puerto Lumbreras","Librilla"],"Navarra":["Pamplona","Tudela","Barañáin","Burlada","Estella","Tafalla","Sangüesa","Lodosa","Peralta","Larraga","Miranda de Arga","Olite","Aoiz","Elizondo","Bera","Lesaka","Doneztebe","Irurtzun","Lekunberri","Alsasua","Etxarri-Aranatz","Leitza","Lazkao","Villava","Huarte"],"Ourense":["Ourense","O Barco de Valdeorras","Verín","Xinzo de Limia","Carballiño","A Rúa","Ribadavia","Allariz","Celanova","Maceda","Bande","A Gudiña","Viana do Bolo","Castro Caldelas","Manzaneda","Pobra de Trives","Laza","Oímbra","Cualedro","Castrelo do Val","Monterrei"],"Palencia":["Palencia","Aguilar de Campoo","Guardo","Venta de Baños","Dueñas","Paredes de Nava","Saldaña","Carrión de los Condes","Herrera de Pisuerga","Cervera de Pisuerga","Frómista","Becerril de Campos","Villamuriel de Cerrato","Osorno la Mayor"],"Pontevedra":["Vigo","Pontevedra","Vilagarcía de Arousa","Redondela","Cangas","Moaña","Sanxenxo","Marín","A Estrada","Caldas de Reis","O Grove","Cambados","Bueu","Meaño","Meis","Ribadumia","Barro","Poio","Cotobade","Campo Lameiro","Forcarei","Agolada","Vila de Cruces","Silleda","Lalín","Rodeiro","Cuntis","Portas","Pontecesures","Valga","Catoira","Vilaboa","Soutomaior","Pazos de Borbén","Ponte Caldelas","Fornelos de Montes","Covelo","Mondariz","Mondariz-Balneario","As Neves","Arbo","A Cañiza","Salvaterra de Miño","Ponteareas","Tui","O Porriño","Gondomar","Baiona","Nigrán","Oia","Tomiño","Rosal"],"Salamanca":["Salamanca","Béjar","Ciudad Rodrigo","Santa Marta de Tormes","Carbajosa de la Sagrada","Villares de la Reina","Peñaranda de Bracamonte","Guijuelo","Alba de Tormes","Ledesma","Vitigudino","Lumbrales","Candelario","La Alberca","Miranda del Castañar"],"Segovia":["Segovia","Cuéllar","El Espinar","San Ildefonso","Palazuelos de Eresma","Nava de la Asunción","Cantalejo","Riaza","Sepúlveda","Turégano","Ayllón","Boceguillas","Carbonero el Mayor","Coca","Navas de Oro"],"Sevilla":["Sevilla","Dos Hermanas","Alcalá de Guadaíra","Mairena del Aljarafe","San Juan de Aznalfarache","Utrera","Écija","Lebrija","Carmona","Morón de la Frontera","Arahal","La Rinconada","Camas","Tomares","Bormujos","Espartinas","Gines","Castilleja de la Cuesta","Gelves","Palomares del Río","Valencina de la Concepción","Santiponce","Guillena","Salteras","Gerena","Marchena","Paradas","Osuna","Estepa","Pedrera","La Puebla de Cazalla","Montellano","Lora del Río","Brenes","Alcalá del Río","Cantillana","Villaverde del Río","Burguillos","Las Cabezas de San Juan","Los Palacios y Villafranca"],"Soria":["Soria","Ágreda","Almazán","El Burgo de Osma","Ólvega","Covaleda","Vinuesa","Navaleno","San Leonardo de Yagüe","Medinaceli","Arcos de Jalón","Santa María de Huerta"],"Tarragona":["Tarragona","Reus","Tortosa","Cambrils","Salou","El Vendrell","Valls","Amposta","Deltebre","Sant Carles de la Ràpita","L'Ampolla","L'Ametlla de Mar","Vandellòs i l'Hospitalet de l'Infant","Mont-roig del Camp","Miami Platja","Constantí","Vila-seca","Altafulla","Torredembarra","Coma-ruga","El Catllar","La Canonja","Riudoms","Alcover","La Selva del Camp","Alcanar","Ulldecona","Godall","Roquetes","Gandesa","Bot","Batea","La Fatarella","Corbera d'Ebre","Benissanet","Miravet","Tivissa","Garcia","Rasquera"],"Teruel":["Teruel","Alcañiz","Andorra","Calamocha","Utrillas","Mora de Rubielos","Rubielos de Mora","Mosqueruela","Cantavieja","Castellote","Valderrobres","Beceite","Peñarroya de Tastavins","La Puebla de Híjar","Híjar","Samper de Calanda","Calaceite","Arens de Lledó","Cretas"],"Toledo":["Toledo","Talavera de la Reina","Illescas","Madridejos","Consuegra","Quintanar de la Orden","Ocaña","Torrijos","La Puebla de Montalbán","Bargas","Olías del Rey","Numancia de la Sagra","Yuncler","Cabañas de la Sagra","Esquivias","Yuncos","Seseña","Ciruelos","Lillo","Los Yébenes","Urda","Tembleque"],"Valencia":["Valencia","Torrent","Paterna","Gandia","Sagunto","Mislata","Burjassot","Xirivella","Ontinyent","Alzira","Cullera","Dénia","Xàtiva","Oliva","Sueca","Catarroja","Alaquàs","Aldaia","Manises","Picassent","Quart de Poblet","Silla","Albal","Benetússer","Massanassa","Sedaví","Alfafar","Paiporta","Montserrat","Llombai","Carlet","Algemesí","Guadassuar","Alberic","Benifaió","Almussafes","Carcaixent","L'Alcúdia","Castelló de la Ribera","Rafelcofer","Oliva","Pego","El Verger","Els Poblets","Dénia","Xàbia","Gata de Gorgos","Pedreguer","Benissa","Calp","Altea","Alfàs del Pi","Benidorm","La Nucía","Polop","Villajoyosa","Finestrat","Sant Joan d'Alacant","Mutxamel","Alicante"],"Valladolid":["Valladolid","Medina del Campo","Laguna de Duero","Arroyo de la Encomienda","Tordesillas","Peñafiel","Olmedo","Medina de Rioseco","Tudela de Duero","Cigales","Mojados","Portillo","Iscar","Pedrajas de San Esteban","Simancas","Boecillo","Aldeamayor de San Martín","Zaratán","Fuensaldaña","Santovenia de Pisuerga"],"Vizcaya":["Bilbao","Barakaldo","Getxo","Portugalete","Basauri","Santurtzi","Erandio","Leioa","Sestao","Galdakao","Durango","Amorebieta-Etxano","Berango","Sopelana","Plentzia","Gorliz","Arrigorriaga","Etxebarri","Zamudio","Derio","Sondika","Loiu","Larrabetzu","Lezama","Galdames","Valle de Trápaga","Abanto y Ciérvana","Muskiz","Zierbena","Ortuella","Encartaciones","Zalla","Güeñes","Gordexola","Sopuerta","Arcentales","Karrantza","Lanestosa","Balmaseda","Valmaseda","Ugao-Miraballes","Arakaldo","Zeberio","Arratzu","Mendata","Muxika","Gernika-Lumo","Bermeo","Mundaka","Sukarrieta","Busturia","Ea","Ispaster","Ondarroa","Markina-Xemein","Eibar","Elgoibar","Lekeitio","Berriatua","Etxebarria","Aramaio","Zeanuri","Igorre","Bedia"],"Zamora":["Zamora","Benavente","Toro","Puebla de Sanabria","Alcañices","El Perdigón","Fermoselle","Villalpando","Fuentesaúco","Cañizal","Corrales del Vino","Morales de Toro","Peleas de Abajo","Venialbo","Benafarces","Castronuevo","Peleagonzalo"],"Zaragoza":["Zaragoza","Calatayud","Utebo","Ejea de los Caballeros","Tarazona","La Almunia de Doña Godina","Caspe","Fuentes de Ebro","Cuarte de Huerva","Villanueva de Gállego","María de Huerva","Zuera","San Mateo de Gállego","Cadrete","Muel","Botorrita","Jaulín","Figueruelas","Pedrola","Alagón","Torres de Berrellén","Grisén","Sobradiel","La Joyosa","Pinseque","Lucena de Jalón","Epila","Calatorao","Morata de Jalón","Ricla","La Muela","Villamayor de Gállego","Alfajarín","Pastriz","El Burgo de Ebro","Mediana de Aragón","Quinto","Azuara","Belchite","Cariñena","Longares"]};
+
+const SECTORES_VARIANTES = {
+  "Fontanería":["fontanero","fontanería","plomero","instalaciones fontanería","reparación tuberías"],
+  "Electricidad":["electricista","electricidad","instalaciones eléctricas","mantenimiento eléctrico","reparación eléctrica"],
+  "Climatización":["aire acondicionado","climatización","HVAC","instalación aire acondicionado","mantenimiento climatización"],
+  "Carpintería":["carpintero","carpintería","muebles a medida","ebanistería","puertas y ventanas"],
+  "Pintura":["pintor","pintura de interiores","pintura fachadas","pintor de casas","empresa pintura"],
+  "Limpieza":["empresa limpieza","limpieza oficinas","limpieza comunidades","servicio limpieza","limpiezas"],
+  "Reformas":["reformas","empresa reformas","reformas integrales","obras y reformas","reformas hogar"],
+  "Albañilería":["albañil","albañilería","construcción","obras","empresa construcción"],
+  "Cerrajería":["cerrajero","cerrajería","apertura puertas","cambio cerradura","urgencias cerrajería"],
+  "Mudanzas":["empresa mudanzas","mudanzas","transportes","portes","flete"],
+  "Dentista":["dentista","odontólogo","clínica dental","ortodoncia","revisión dental"],
+  "Fisioterapia":["fisioterapeuta","fisioterapia","clínica fisioterapia","rehabilitación","masajes terapéuticos"],
+  "Psicología":["psicólogo","psicología","terapeuta","consulta psicológica","salud mental"],
+  "Veterinaria":["veterinario","veterinaria","clínica veterinaria","animales","mascotas"],
+  "Óptica":["óptica","optometrista","gafas","lentillas","visión"],
+  "Peluquería":["peluquería","peluquero","salón de belleza","barbería","corte de pelo"],
+  "Estética":["esteticista","estética","centro de belleza","depilación","tratamientos faciales"],
+  "Restaurante":["restaurante","bar restaurante","comida","gastrobar","bistrot"],
+  "Cafetería":["cafetería","café","bar","desayunos","brunch"],
+  "Panadería":["panadería","pastelería","obrador","pan artesano","bollería"],
+  "Automoción":["taller mecánico","mecánico","taller automóviles","reparación coches","automoción"],
+  "Taller motos":["taller motos","mecánico motos","reparación motos","moto taller","motocicletas reparación"],
+  "Taller bicicletas":["taller bicicletas","bicicletas reparación","bike shop","reparación bici","tienda bicicletas"],
+  "ITV":["ITV","inspección técnica vehículos","revisión ITV","estación ITV","pasar ITV"],
+  "Recambios auto":["recambios automóvil","recambios coches","desguace","piezas coche","repuestos auto"],
+  "Chapa y pintura":["chapa y pintura","carrocería","taller chapa","reparación carrocería","pintura coches"],
+  "Gestoria":["gestoría","asesoría","asesor fiscal","gestor","contabilidad empresas"],
+  "Abogados":["abogado","despacho abogados","asesoría jurídica","bufete","abogados"],
+  "Inmobiliaria":["inmobiliaria","agencia inmobiliaria","compra venta pisos","alquiler","agente inmobiliario"],
+  "Academia":["academia","clases particulares","escuela","formación","cursos"],
+  "Gimnasio":["gimnasio","gym","fitness","crossfit","pilates"],
+  "Fotografía":["fotógrafo","fotografía","estudio fotográfico","reportajes","bodas fotógrafo"],
+  "Arquitectura":["arquitecto","arquitectura","estudio arquitectura","proyectos","diseño de interiores"],
+  "Marketing digital":["agencia marketing","marketing digital","publicidad online","SEO","redes sociales"],
+  "Informática":["informático","reparación ordenadores","informática","soporte técnico","servicios informáticos"]
+};
+
+const SECTORES_GRUPOS = {
+  "Automoción":["Taller motos","Taller bicicletas","ITV","Recambios auto","Chapa y pintura"],
+  "Restaurante":["Cafetería","Panadería"],
+  "Peluquería":["Estética"],
+  "Fontanería":["Electricidad","Climatización","Cerrajería"],
+  "Reformas":["Albañilería","Carpintería","Pintura"],
+  "Dentista":["Fisioterapia","Óptica","Psicología"],
+  "Gestoria":["Abogados","Inmobiliaria"],
+  "Gimnasio":["Fisioterapia"],
+  "Informática":["Marketing digital"]
+};
+
+// ═══════════════════════════════════════════════════════
+// CONFIGURACIÓN — WEBHOOK CORRECTO n8n
+// ═══════════════════════════════════════════════════════
+const DEFAULT_N8N_BASE = 'http://178.104.122.81:5678';
+const WEBHOOK_MANUAL = '/webhook/prospector';       // POST municipal+sector → búsqueda manual inmediata
+const WEBHOOK_AUTO   = '/webhook/guardar-auto';     // POST lista → guarda en crm.busquedas_config
+const API_TOKEN = 'hgv-token-2024';
+const LS_KEY = 'hgv_lead_machine_v6';
+
+const SECTORES = Object.keys(SECTORES_VARIANTES).length;
+const VARIANTES_POR_SECTOR = 5;
+let selected = new Set(); // Para pestaña manual
+
+// ═══════════════════════════════════════════════════════
+// AUTO CONFIG STATE
+// ═══════════════════════════════════════════════════════
+let autoConfigs = []; // [{municipio, sector, activo}]
+
+function loadState() {
+  try {
+    const s = localStorage.getItem(LS_KEY);
+    if (!s) return;
+    const d = JSON.parse(s);
+    if (d.autoConfigs) autoConfigs = d.autoConfigs;
+    if (d.n8nBase) document.getElementById('auto-n8n-base').value = d.n8nBase;
+    if (d.webhookManual) document.getElementById('n8n-webhook').value = d.webhookManual;
+  } catch(_) {}
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(LS_KEY, JSON.stringify({
+      autoConfigs,
+      n8nBase: document.getElementById('auto-n8n-base').value.trim(),
+      webhookManual: document.getElementById('n8n-webhook') ? document.getElementById('n8n-webhook').value.trim() : ''
+    }));
+  } catch(_) {}
+}
+function saveAutoConfig() { saveState(); }
+
+// ═══════════════════════════════════════════════════════
+// TABS
+// ═══════════════════════════════════════════════════════
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) => t.classList.toggle('active', ['manual','auto'][i] === tab));
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-'+tab).classList.add('active');
+  if (tab === 'auto') updateAutoFromManual();
+}
+
+// ═══════════════════════════════════════════════════════
+// MANUAL TAB — MAPA DE MUNICIPIOS
+// ═══════════════════════════════════════════════════════
+function init() {
+  const panel = document.getElementById('provinces-panel');
+  Object.entries(DATA).sort(([a],[b]) => a.localeCompare(b,'es')).forEach(([prov, munis]) => {
+    const card = document.createElement('div');
+    card.className = 'province-card';
+    card.dataset.prov = prov;
+    const pid = prov.replace(/[^a-zA-Z0-9]/g,'_');
+    const header = document.createElement('div');
+    header.className = 'province-header';
+    header.innerHTML = `<input type="checkbox" class="prov-checkbox" data-prov="${prov}"><span class="prov-name">${prov}</span><span class="prov-count" id="cnt-${pid}">0 / ${munis.length}</span><span class="prov-toggle">▼</span>`;
+    const muniDiv = document.createElement('div');
+    muniDiv.className = 'municipalities';
+    munis.slice().sort((a,b)=>a.localeCompare(b,'es')).forEach(m => {
+      const chip = document.createElement('div');
+      chip.className = 'muni-chip';
+      chip.textContent = m;
+      chip.dataset.muni = m;
+      chip.dataset.prov = prov;
+      chip.onclick = () => toggleMuni(m, prov, chip);
+      muniDiv.appendChild(chip);
+    });
+    header.querySelector('.prov-checkbox').addEventListener('click', e => { e.stopPropagation(); toggleProvince(prov); });
+    header.addEventListener('click', () => card.classList.toggle('open'));
+    card.appendChild(header);
+    card.appendChild(muniDiv);
+    panel.appendChild(card);
+  });
+  document.getElementById('search-input').addEventListener('input', filterSearch);
+}
+
+function toggleMuni(muni, prov, chip) {
+  const key = prov+'||'+muni;
+  if (selected.has(key)) { selected.delete(key); chip.classList.remove('active'); }
+  else { selected.add(key); chip.classList.add('active'); }
+  updateProvCheckbox(prov); updateUI();
+}
+
+function toggleProvince(prov) {
+  const munis = DATA[prov];
+  const allSel = munis.every(m => selected.has(prov+'||'+m));
+  munis.forEach(m => { const k=prov+'||'+m; allSel ? selected.delete(k) : selected.add(k); });
+  document.querySelectorAll(`.muni-chip[data-prov="${prov}"]`).forEach(c => c.classList.toggle('active', !allSel));
+  updateProvCheckbox(prov); updateUI();
+}
+
+function updateProvCheckbox(prov) {
+  const munis = DATA[prov];
+  const cnt = munis.filter(m => selected.has(prov+'||'+m)).length;
+  const pid = prov.replace(/[^a-zA-Z0-9]/g,'_');
+  const cb = document.querySelector(`.prov-checkbox[data-prov="${prov}"]`);
+  const el = document.getElementById('cnt-'+pid);
+  if (!cb) return;
+  cb.className = 'prov-checkbox';
+  if (cnt === 0) cb.checked = false;
+  else if (cnt === munis.length) cb.checked = true;
+  else { cb.classList.add('partial'); cb.checked = false; }
+  if (el) { el.textContent = cnt+' / '+munis.length; el.className = 'prov-count'+(cnt>0?' active':''); }
+  const card = document.querySelector(`.province-card[data-prov="${prov}"]`);
+  if (card) card.classList.toggle('has-active', cnt > 0);
+}
+
+function updateUI() {
+  const mc = selected.size;
+  const provs = new Set([...selected].map(k=>k.split('||')[0]));
+  const searches = mc * SECTORES * VARIANTES_POR_SECTOR;
+  document.getElementById('stat-munis').textContent = mc;
+  document.getElementById('stat-provs').textContent = provs.size;
+  document.getElementById('stat-searches').textContent = searches.toLocaleString('es');
+  document.getElementById('c-munis').textContent = mc;
+  document.getElementById('c-searches').textContent = searches.toLocaleString('es');
+  document.getElementById('sel-count').textContent = mc;
+  let plan, cost;
+  if (searches <= 100)        { plan='Free (0 $)'; cost='0 $'; }
+  else if (searches <= 5000)  { plan='Basic (~50 $)'; cost='~50 $'; }
+  else if (searches <= 15000) { plan='Business (~130 $)'; cost='~130 $'; }
+  else                        { plan='Enterprise'; cost='>130 $'; }
+  document.getElementById('c-plan').textContent = plan;
+  document.getElementById('c-total').textContent = cost;
+  const list = document.getElementById('selected-list');
+  if (mc === 0) { list.innerHTML = '<div class="empty">Ningún municipio seleccionado</div>'; return; }
+  list.innerHTML = [...selected].sort().map(key => {
+    const [prov,muni] = key.split('||');
+    return `<div class="selected-item"><div><div class="selected-item-name">${muni}</div><div class="selected-item-prov">${prov}</div></div><span class="remove-btn" onclick="removeMuni('${key.replace(/'/g,"\\'")}')">✕</span></div>`;
+  }).join('');
+  updateAutoFromManual();
+}
+
+function removeMuni(key) {
+  selected.delete(key);
+  const [prov,muni] = key.split('||');
+  const chip = document.querySelector(`.muni-chip[data-muni="${muni}"][data-prov="${prov}"]`);
+  if (chip) chip.classList.remove('active');
+  updateProvCheckbox(prov); updateUI();
+}
+
+function generateSQL() {
+  if (!selected.size) { showToast('⚠️ Selecciona municipios primero'); return; }
+  const munis = [...new Set([...selected].map(k=>k.split('||')[1]))];
+  const vals = munis.map(m=>`('${m.replace(/'/g,"''")}', FALSE)`).join(',\n  ');
+  const sql = `-- HGV Lead Machine — Municipios seleccionados\n-- Generado: ${new Date().toLocaleString('es-ES')}\n-- Total: ${munis.length} municipios\n\nINSERT INTO crm.leads (ciudad, fuente, estado)\nVALUES\n  ${vals}\nON CONFLICT DO NOTHING;`;
+  document.getElementById('sql-output').textContent = sql;
+  showToast('✓ SQL generado — '+munis.length+' municipios');
+}
+
+function copySQL() {
+  const sql = document.getElementById('sql-output').textContent;
+  if (sql.startsWith('--')) navigator.clipboard.writeText(sql).then(() => showToast('✓ Copiado al portapapeles'));
+  else showToast('⚠️ Genera el SQL primero');
+}
+
+function selectAll() {
+  Object.entries(DATA).forEach(([prov, munis]) => {
+    munis.forEach(m => selected.add(prov+'||'+m));
+    document.querySelectorAll(`.muni-chip[data-prov="${prov}"]`).forEach(c => c.classList.add('active'));
+    updateProvCheckbox(prov);
+  });
+  updateUI();
+}
+
+function clearAll() {
+  selected.clear();
+  document.querySelectorAll('.muni-chip').forEach(c => c.classList.remove('active'));
+  document.querySelectorAll('.prov-checkbox').forEach(cb => { cb.checked=false; cb.classList.remove('partial'); });
+  document.querySelectorAll('.province-card').forEach(c => c.classList.remove('has-active'));
+  Object.keys(DATA).forEach(prov => {
+    const pid = prov.replace(/[^a-zA-Z0-9]/g,'_');
+    const el = document.getElementById('cnt-'+pid);
+    if (el) { el.textContent='0 / '+DATA[prov].length; el.className='prov-count'; }
+  });
+  updateUI();
+}
+
+function filterSearch() {
+  const q = document.getElementById('search-input').value.toLowerCase().trim();
+  document.querySelectorAll('.province-card').forEach(card => {
+    const prov = card.dataset.prov.toLowerCase();
+    const chips = card.querySelectorAll('.muni-chip');
+    let any = false;
+    chips.forEach(chip => {
+      const match = !q || chip.dataset.muni.toLowerCase().includes(q) || prov.includes(q);
+      chip.style.display = match ? '' : 'none';
+      if (match) any = true;
+    });
+    const provMatch = prov.includes(q);
+    card.style.display = (!q || any || provMatch) ? '' : 'none';
+    if (q && (any || provMatch)) card.classList.add('open');
+    else if (q) card.classList.remove('open');
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// AUTO CONFIG TAB
+// ═══════════════════════════════════════════════════════
+function populateSectorSelects() {
+  const sectores = Object.keys(SECTORES_VARIANTES).sort();
+  ['new-sector','bulk-sector'].forEach(id => {
+    const sel = document.getElementById(id);
+    if (!sel) return;
+    sel.innerHTML = '<option value="">— Selecciona —</option>';
+    sectores.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s; opt.textContent = s;
+      sel.appendChild(opt);
+    });
+  });
+}
+
+function updateAutoFromManual() {
+  const munis = [...new Set([...selected].map(k=>k.split('||')[1]))];
+  const el = document.getElementById('auto-from-manual-info');
+  if (!el) return;
+  if (munis.length === 0) {
+    el.textContent = 'Ningún municipio seleccionado en pestaña Manual';
+  } else {
+    el.textContent = munis.slice(0,5).join(', ') + (munis.length > 5 ? ` ... y ${munis.length-5} más` : '');
+  }
+}
+
+function addAutoConfig() {
+  const municipio = document.getElementById('new-municipio').value.trim();
+  const sector = document.getElementById('new-sector').value;
+  if (!municipio || !sector) { showToast('⚠️ Rellena municipio y sector'); return; }
+  const exists = autoConfigs.some(c => c.municipio === municipio && c.sector === sector);
+  if (exists) { showToast('⚠️ Ya existe esta combinación'); return; }
+  autoConfigs.push({ municipio, sector, activo: true });
+  document.getElementById('new-municipio').value = '';
+  document.getElementById('new-sector').value = '';
+  renderAutoList();
+  saveState();
+  showToast('✓ Combinación añadida');
+}
+
+function addBulkFromManual() {
+  const sector = document.getElementById('bulk-sector').value;
+  if (!sector) { showToast('⚠️ Selecciona un sector'); return; }
+  const munis = [...new Set([...selected].map(k=>k.split('||')[1]))];
+  if (munis.length === 0) { showToast('⚠️ Selecciona municipios en pestaña Manual primero'); return; }
+  let added = 0;
+  munis.forEach(municipio => {
+    const exists = autoConfigs.some(c => c.municipio === municipio && c.sector === sector);
+    if (!exists) { autoConfigs.push({ municipio, sector, activo: true }); added++; }
+  });
+  renderAutoList();
+  saveState();
+  showToast(`✓ ${added} combinaciones añadidas`);
+}
+
+function toggleAutoItem(index) {
+  autoConfigs[index].activo = !autoConfigs[index].activo;
+  renderAutoList();
+  saveState();
+}
+
+function deleteAutoItem(index) {
+  autoConfigs.splice(index, 1);
+  renderAutoList();
+  saveState();
+  showToast('✓ Eliminado');
+}
+
+function toggleAllAuto(state) {
+  autoConfigs.forEach(c => c.activo = state);
+  renderAutoList();
+  saveState();
+}
+
+function clearAllAuto() {
+  if (!confirm('¿Eliminar todas las combinaciones?')) return;
+  autoConfigs = [];
+  renderAutoList();
+  saveState();
+}
+
+function renderAutoList() {
+  const list = document.getElementById('auto-config-list');
+  if (!autoConfigs.length) {
+    list.innerHTML = '<div class="empty">Sin combinaciones guardadas</div>';
+    return;
+  }
+  list.innerHTML = autoConfigs.map((c, i) => `
+    <div class="config-item">
+      <div class="config-item-text">
+        <strong>${c.municipio}</strong> · <span style="color:var(--muted)">${c.sector}</span>
+      </div>
+      <span class="config-item-badge ${c.activo ? 'badge-active' : 'badge-inactive'}">${c.activo ? 'activo' : 'inactivo'}</span>
+      <button class="toggle-btn ${c.activo ? 'on' : 'off'}" onclick="toggleAutoItem(${i})" title="${c.activo ? 'Desactivar' : 'Activar'}"></button>
+      <button class="delete-btn" onclick="deleteAutoItem(${i})" title="Eliminar">✕</button>
+    </div>
+  `).join('');
+}
+
+async function testAutoConnection() {
+  const base = document.getElementById('auto-n8n-base').value.trim() || DEFAULT_N8N_BASE;
+  const el = document.getElementById('auto-conn-status');
+  el.className = 'db-status loading'; el.textContent = '🔍 Conectando...'; el.style.display = 'block';
+  try {
+    const resp = await fetch(base + WEBHOOK_MANUAL, {
+      method: 'POST', mode: 'cors',
+      headers: {'Content-Type':'application/json','Authorization':'Bearer '+API_TOKEN},
+      body: JSON.stringify({ municipio:'TEST', sector:'TEST' }),
+      signal: AbortSignal.timeout(10000)
+    });
+    if (resp.ok || resp.status === 202) {
+      el.className = 'db-status ok'; el.textContent = '✅ Conexión OK — n8n responde correctamente';
+    } else {
+      el.className = 'db-status err'; el.textContent = `⚠️ n8n respondió con status ${resp.status}`;
+    }
+  } catch(e) {
+    el.className = 'db-status err'; el.textContent = `❌ Error de conexión\n${e.message}\n\nVerifica que n8n esté activo en:\n${base}`;
+  }
+}
+
+async function saveToN8n() {
+  const activos = autoConfigs.filter(c => c.activo);
+  if (!activos.length) { showToast('⚠️ No hay combinaciones activas'); return; }
+  const base = document.getElementById('auto-n8n-base').value.trim() || DEFAULT_N8N_BASE;
+  const btn = document.getElementById('btn-save-n8n');
+  btn.disabled = true; btn.textContent = '⏳ Guardando...';
+  const bar = document.getElementById('auto-progress-bar');
+  const fill = document.getElementById('auto-progress-fill');
+  bar.classList.add('show'); fill.style.width = '0%';
+  const status = document.getElementById('auto-save-status');
+  status.className = 'db-status loading'; status.textContent = `📤 Guardando ${activos.length} combinaciones en n8n...`; status.style.display = 'block';
+
+  try {
+    const resp = await fetch(base + WEBHOOK_AUTO, {
+      method: 'POST', mode: 'cors',
+      headers: {'Content-Type':'application/json','Authorization':'Bearer '+API_TOKEN},
+      body: JSON.stringify({ configs: activos }),
+      signal: AbortSignal.timeout(15000)
+    });
+    fill.style.width = '100%';
+    if (resp.ok || resp.status === 202) {
+      status.className = 'db-status ok';
+      status.textContent = `✅ ${activos.length} combinaciones guardadas en crm.busquedas_config\nEl schedule de n8n las procesará automáticamente cada 24h.`;
+      showToast(`✅ ${activos.length} combinaciones guardadas`);
+    } else {
+      status.className = 'db-status err';
+      status.textContent = `⚠️ Error al guardar — status ${resp.status}\nVerifica que el workflow esté activo en n8n.`;
+    }
+  } catch(e) {
+    fill.style.width = '100%';
+    status.className = 'db-status err';
+    status.textContent = `❌ Error de red\n${e.message}\n\nVerifica la URL base de n8n.`;
+  }
+  btn.disabled = false; btn.textContent = '💾 Guardar en n8n DB';
+  setTimeout(() => bar.classList.remove('show'), 2000);
+  saveState();
+}
+
+// ═══════════════════════════════════════════════════════
+// MODAL BÚSQUEDA MANUAL (n8n)
+// ═══════════════════════════════════════════════════════
+const LS_N8N = 'hgv_n8n_manual_cfg';
+let sendAborted = false;
+
+function getN8nBase() {
+  return (document.getElementById('auto-n8n-base') && document.getElementById('auto-n8n-base').value.trim()) || DEFAULT_N8N_BASE;
+}
+
+function loadN8nConfig() {
+  try {
+    const s = localStorage.getItem(LS_N8N);
+    if (!s) {
+      document.getElementById('n8n-webhook').value = getN8nBase() + WEBHOOK_MANUAL;
+      return;
+    }
+    const c = JSON.parse(s);
+    document.getElementById('n8n-webhook').value = c.webhook || getN8nBase() + WEBHOOK_MANUAL;
+    if (c.delay) document.getElementById('n8n-delay').value = c.delay;
+    if (c.sectores) {
+      document.querySelectorAll('.sector-chip').forEach(chip => {
+        chip.classList.toggle('active', c.sectores.includes(chip.dataset.sector));
+      });
+    }
+  } catch(_) {}
+}
+
+function saveN8nConfig() {
+  try {
+    localStorage.setItem(LS_N8N, JSON.stringify({
+      webhook: document.getElementById('n8n-webhook').value.trim(),
+      delay: document.getElementById('n8n-delay').value,
+      sectores: getSelectedSectors()
+    }));
+  } catch(_) {}
+}
+
+function getSelectedSectors() {
+  return [...document.querySelectorAll('.sector-chip.active')].map(c => c.dataset.sector);
+}
+
+function openN8nModal() {
+  if (!selected.size) { showToast('⚠️ Selecciona municipios primero'); return; }
+  loadN8nConfig();
+  updateN8nSummary();
+  document.getElementById('n8n-modal-overlay').classList.add('open');
+  setN8nStatus('','');
+  updateRelatedSectors();
+}
+
+function closeN8nModal() {
+  sendAborted = true;
+  document.getElementById('n8n-modal-overlay').classList.remove('open');
+  document.getElementById('n8n-btn-send').disabled = false;
+  document.getElementById('n8n-btn-send').textContent = '🚀 Lanzar búsqueda';
+  setN8nStatus('','');
+  setN8nProgress(null);
+}
+
+function toggleSector(chip) { chip.classList.toggle('active'); updateRelatedSectors(); updateN8nSummary(); }
+
+function updateRelatedSectors() {
+  const activeSectors = getSelectedSectors();
+  const relatedBox = document.getElementById('related-box');
+  const relatedChips = document.getElementById('related-chips');
+  const suggested = new Set();
+  activeSectors.forEach(s => { (SECTORES_GRUPOS[s] || []).forEach(r => { if (!activeSectors.includes(r)) suggested.add(r); }); });
+  if (suggested.size === 0) { relatedBox.style.display = 'none'; return; }
+  relatedBox.style.display = 'block';
+  relatedChips.innerHTML = '';
+  [...suggested].forEach(sector => {
+    const chip = document.createElement('div');
+    chip.className = 'muni-chip';
+    chip.style.cssText = 'border-color:rgba(108,99,255,.4);color:var(--accent);cursor:pointer;';
+    chip.textContent = '+ ' + sector;
+    chip.onclick = function() {
+      const mainChip = [...document.querySelectorAll('.sector-chip')].find(c => c.dataset.sector === sector);
+      if (mainChip && !mainChip.classList.contains('active')) {
+        mainChip.classList.add('active');
+        chip.style.cssText = 'border-color:var(--green);color:var(--green);cursor:default;text-decoration:line-through;opacity:.5;';
+        chip.onclick = null;
+      }
+      updateRelatedSectors(); updateN8nSummary();
+    };
+    relatedChips.appendChild(chip);
+  });
+}
+
+function selectAllSectors() { document.querySelectorAll('.sector-chip').forEach(c => c.classList.add('active')); updateN8nSummary(); }
+function clearAllSectors() { document.querySelectorAll('.sector-chip').forEach(c => c.classList.remove('active')); updateN8nSummary(); }
+
+function updateN8nSummary() {
+  const munis = selected.size;
+  const sects = getSelectedSectors().length;
+  let totalCalls = 0;
+  getSelectedSectors().forEach(s => { totalCalls += (SECTORES_VARIANTES[s] || [s]).length; });
+  const total = munis * totalCalls;
+  document.getElementById('n8n-sum-munis').textContent = munis;
+  document.getElementById('n8n-sum-sectores').textContent = sects;
+  document.getElementById('n8n-sum-queries').textContent = total.toLocaleString('es');
+  const delay = parseInt(document.getElementById('n8n-delay')?.value || 1200);
+  const mins = Math.round((total * delay) / 60000);
+  document.getElementById('n8n-sum-tiempo').textContent = mins < 60 ? mins+'m' : Math.floor(mins/60)+'h '+(mins%60)+'m';
+}
+
+function setN8nStatus(type, msg) {
+  const el = document.getElementById('n8n-status');
+  el.className = 'db-status' + (type ? ' '+type : '');
+  el.textContent = msg;
+}
+
+function setN8nProgress(pct) {
+  const bar = document.getElementById('n8n-progress-bar');
+  const fill = document.getElementById('n8n-progress-fill');
+  if (pct === null) { bar.classList.remove('show'); fill.style.width='0%'; return; }
+  bar.classList.add('show'); fill.style.width = pct+'%';
+}
+
+function apiFetch(url, body) {
+  return fetch(url, {
+    method: 'POST', mode: 'cors',
+    headers: {'Content-Type':'application/json','Authorization':'Bearer '+API_TOKEN},
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(15000)
+  });
+}
+
+async function testWebhook() {
+  const webhook = document.getElementById('n8n-webhook').value.trim();
+  if (!webhook) { setN8nStatus('err', '⚠️ Introduce la URL del webhook primero'); return; }
+  setN8nStatus('loading', '🔍 Enviando prueba a n8n...');
+  try {
+    const resp = await apiFetch(webhook, { municipio: 'TEST', sector: 'TEST', variantes: ['test'] });
+    if (resp.ok || resp.status === 202) setN8nStatus('ok', '✅ Conexión OK — n8n respondió correctamente.\nPuedes lanzar la búsqueda completa.');
+    else setN8nStatus('err', `⚠️ n8n respondió con status ${resp.status}\nRevisa el workflow y el token.`);
+  } catch(e) {
+    const msg = e.message || String(e);
+    if (msg.includes('timeout') || msg.includes('AbortError')) setN8nStatus('err', `⏱️ Timeout — n8n no respondió en 15s\n\nRevisa que:\n1. La instancia esté levantada\n2. La URL sea correcta\n3. El workflow esté Active\n\nError: ${msg}`);
+    else setN8nStatus('err', `❌ Error de red\n\n${msg}\n\nRevisa la URL y que n8n esté activo.`);
+  }
+}
+
+async function launchN8n() {
+  const webhook = document.getElementById('n8n-webhook').value.trim();
+  if (!webhook) { setN8nStatus('err', '⚠️ Introduce la URL del webhook de n8n'); return; }
+  const sectoresActivos = getSelectedSectors();
+  if (!sectoresActivos.length) { setN8nStatus('err', '⚠️ Selecciona al menos un sector'); return; }
+  saveN8nConfig();
+  sendAborted = false;
+  const munisList = [...new Set([...selected].map(k => k.split('||')[1]))];
+  const jobs = [];
+  munisList.forEach(muni => {
+    sectoresActivos.forEach(sector => {
+      jobs.push({ municipio: muni, sector, variantes: SECTORES_VARIANTES[sector] || [sector] });
+    });
+  });
+  const delay = Math.max(500, parseInt(document.getElementById('n8n-delay').value) || 1200);
+  const total = jobs.length;
+  let done = 0, errors = 0;
+  const errorLog = [];
+  document.getElementById('n8n-btn-send').disabled = true;
+  document.getElementById('n8n-btn-send').textContent = '⏳ Enviando...';
+  setN8nProgress(0);
+  for (const job of jobs) {
+    if (sendAborted) break;
+    setN8nStatus('loading', `📤 Enviando ${done+1} / ${total} — ${job.municipio} · ${job.sector}`);
+    setN8nProgress(Math.round((done/total)*100));
+    try {
+      const resp = await apiFetch(webhook, job);
+      if (!resp.ok && resp.status !== 202) { errors++; errorLog.push(`HTTP ${resp.status} — ${job.municipio} / ${job.sector}`); }
+    } catch(e) {
+      errors++;
+      const msg = e.message || String(e);
+      errorLog.push(`${msg} — ${job.municipio} / ${job.sector}`);
+      if (done === 0 && (msg.includes('timeout') || msg.includes('AbortError') || msg.includes('Failed to fetch'))) {
+        setN8nProgress(null);
+        setN8nStatus('err', `❌ Error de red — abortando\n\nCausas posibles:\n1. n8n no está levantado\n2. URL del webhook incorrecta\n3. Workflow no está en estado Active\n\nError: ${msg}\n\nUsa 🔍 Probar para verificar la conexión primero.`);
+        document.getElementById('n8n-btn-send').disabled = false;
+        document.getElementById('n8n-btn-send').textContent = '🚀 Lanzar búsqueda';
+        return;
+      }
+    }
+    done++;
+    if (done < total && !sendAborted) await new Promise(r => setTimeout(r, delay));
+  }
+  setN8nProgress(100);
+  if (sendAborted) setN8nStatus('err', `⛔ Cancelado — ${done} enviados de ${total}`);
+  else if (errors === 0) { setN8nStatus('ok', `✅ ¡Listo! ${done} jobs enviados a n8n\n${munisList.length} municipios × ${sectoresActivos.length} sectores.`); showToast(`✅ ${done} jobs → n8n`); }
+  else setN8nStatus('err', `⚠️ ${done-errors} ok · ${errors} errores\n\nPrimeros errores:\n${errorLog.slice(0,3).join('\n')}`);
+  document.getElementById('n8n-btn-send').disabled = false;
+  document.getElementById('n8n-btn-send').textContent = '🚀 Lanzar búsqueda';
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+init();
+updateUI();
+populateSectorSelects();
+loadState();
+renderAutoList();
+document.getElementById('auto-n8n-base').value = document.getElementById('auto-n8n-base').value || DEFAULT_N8N_BASE;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeN8nModal(); });
+</script>
+
+<!-- MODAL BÚSQUEDA MANUAL -->
+<div class="modal-overlay" id="n8n-modal-overlay" onclick="if(event.target===this)closeN8nModal()">
+  <div class="modal" style="max-width:560px;">
+    <button class="modal-close" onclick="closeN8nModal()">✕</button>
+    <div class="modal-title">🚀 Lanzar búsqueda manual en n8n</div>
+    <div class="modal-sub">Envía municipios + sectores directamente al webhook de n8n para búsqueda inmediata</div>
+
+    <div class="field" style="margin-bottom:14px;">
+      <label>URL Webhook n8n (búsqueda manual)</label>
+      <input id="n8n-webhook" type="text" placeholder="http://178.104.122.81:5678/webhook/prospector" oninput="saveN8nConfig()">
+    </div>
+
+    <div class="field" style="margin-bottom:14px;">
+      <label>Pausa entre llamadas (ms)</label>
+      <input id="n8n-delay" type="number" value="1200" min="500" max="10000" step="100" oninput="updateN8nSummary();saveN8nConfig()">
+    </div>
+
+    <div style="margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;">
+      <label style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--muted);">Sectores a buscar</label>
+      <div style="display:flex;gap:6px;">
+        <button class="btn btn-ghost" style="font-size:10px;padding:3px 8px;" onclick="selectAllSectors()">Todos</button>
+        <button class="btn btn-danger" style="font-size:10px;padding:3px 8px;" onclick="clearAllSectors()">Ninguno</button>
+      </div>
+    </div>
+    <div id="sector-chips" style="display:flex;flex-wrap:wrap;gap:5px;max-height:180px;overflow-y:auto;padding:8px;background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:8px;"></div>
+
+    <div id="related-box" style="display:none;margin-bottom:14px;padding:10px 12px;background:rgba(108,99,255,.07);border:1px solid rgba(108,99,255,.25);border-radius:8px;">
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--accent);margin-bottom:8px;">💡 Sectores relacionados sugeridos</div>
+      <div id="related-chips" style="display:flex;flex-wrap:wrap;gap:5px;"></div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;margin-bottom:14px;">
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+        <div style="font-size:18px;font-weight:600;color:var(--accent);font-family:var(--mono);" id="n8n-sum-munis">0</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Municipios</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+        <div style="font-size:18px;font-weight:600;color:var(--accent);font-family:var(--mono);" id="n8n-sum-sectores">0</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Sectores</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+        <div style="font-size:18px;font-weight:600;color:var(--green);font-family:var(--mono);" id="n8n-sum-queries">0</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Queries API</div>
+      </div>
+      <div style="background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:10px;text-align:center;">
+        <div style="font-size:18px;font-weight:600;color:#ffb347;font-family:var(--mono);" id="n8n-sum-tiempo">—</div>
+        <div style="font-size:9px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;">Tiempo est.</div>
+      </div>
+    </div>
+
+    <div class="db-status" id="n8n-status"></div>
+    <div class="progress-bar" id="n8n-progress-bar"><div class="progress-fill" id="n8n-progress-fill"></div></div>
+
+    <div class="modal-actions">
+      <button class="btn btn-ghost" onclick="closeN8nModal()">✕ Cancelar</button>
+      <button class="btn btn-ghost" onclick="testWebhook()" style="border-color:var(--accent);color:var(--accent);">🔍 Probar</button>
+      <button class="btn btn-db" onclick="launchN8n()" id="n8n-btn-send">🚀 Lanzar búsqueda</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const container = document.getElementById('sector-chips');
+  if (!container) return;
+  Object.keys(SECTORES_VARIANTES).forEach(function(sector) {
+    const chip = document.createElement('div');
+    chip.className = 'muni-chip sector-chip active';
+    chip.dataset.sector = sector;
+    chip.textContent = sector;
+    chip.onclick = function() { toggleSector(chip); };
+    container.appendChild(chip);
+  });
+  updateN8nSummary();
+})();
+</script>
+</body>
+</html>
